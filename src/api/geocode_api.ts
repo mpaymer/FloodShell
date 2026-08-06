@@ -1,13 +1,14 @@
 import { fetch } from "bun";
+import { z } from "zod";
 import {
-  GeocodeResponseSchema,
+  OneLineAddressGeocodeResponseSchema,
   type ReturnType,
   type SearchType,
 } from "../types/geocode_types";
-import { buildUrl } from "../utils/urlBuilderUtil";
+import { buildUrl } from "../utils/url_builder_util";
 
-async function getGeocodedAddress(address: string) {
-  const baseUrl = "https://geocoding.geo.gov";
+export async function getGeocodedAddressAsync(address: string) {
+  const baseUrl = "https://geocoding.geo.census.gov";
   const returnType: ReturnType = "locations";
   const searchType: SearchType = "onelineaddress";
   const path = `/geocoder/${returnType}/${searchType}`;
@@ -25,10 +26,12 @@ async function getGeocodedAddress(address: string) {
 
   const rawData = await response.json();
 
-  const parsed = GeocodeResponseSchema.safeParse(rawData);
+  const parsed = OneLineAddressGeocodeResponseSchema.safeParse(rawData);
 
   if (!parsed.success) {
-    throw new Error(`Census geocode validation failed: ${parsed.error.issues}`);
+    throw new Error(
+      `Census geocode validation failed: ${z.treeifyError(parsed.error)}`,
+    );
   } else {
     const returnedAddresses = parsed.data.result.addressMatches;
 

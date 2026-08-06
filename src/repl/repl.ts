@@ -1,30 +1,35 @@
 import type { State } from "../types/repl_types";
 
 export function cleanInput(input: string) {
-  return input
-    .toLowerCase()
-    .trim()
-    .split(" ")
-    .filter((word) => word !== "");
+  // matches normal words and anything inside single or double quotes
+  const regex = /(?:[^\s"']+|"[^"]*"|'[^']*')+/g;
+  const matches = input.match(regex) || [];
+
+  return matches.map((word) => {
+    // remove outer quotes if they exist
+    const cleanWord = word.replace(/^["']|["']$/g, "");
+
+    return cleanWord.toLowerCase().trim();
+  });
 }
 
-export function startREPL(state: State) {
+export async function startREPL(state: State) {
   state.readline.prompt();
-  state.readline.on("line", (input: string) => {
-    // if empty, early return
+  state.readline.on("line", async (input: string) => {
+    // if empty (including blank spaces), prompt and early return
     if (!input.trim()) {
       state.readline.prompt();
       return;
     }
-
+    // otherwise, clean input into array and use first word as command
     const wordsArray = cleanInput(input);
-    const command = wordsArray[0] ?? "";
+    const command = wordsArray[0];
     const commands = state.commands;
-    if (command in commands) {
+    if (command && command in commands) {
       try {
-        commands[command]?.callback(state);
+        await commands[command]?.callback(state, ...wordsArray.slice(1));
       } catch (error) {
-        console.log(`Error: ${error}`);
+        console.log(`${(error as Error).message}`);
       }
     } else {
       console.log(
