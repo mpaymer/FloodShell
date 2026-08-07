@@ -7,4 +7,5 @@ export async function commandHelp(state: State) {
   for (const command in state.commands) {
     console.log(`${command}: ${state.commands[command]?.description}`);
   }
+  console.log();
 }
