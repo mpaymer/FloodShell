@@ -1,22 +1,68 @@
+import { parseArgs } from "util";
 import { getGeocodedAddressAsync } from "../api/geocode_api";
 import type { State } from "../types/repl_types";
+import {
+  ParsedInputAddressSchema,
+  type AddressParams,
+} from "../types/geocode_types";
 
 export async function commandLocate(state: State, ...args: string[]) {
-  // get the address from the command line args
-  if (args.length !== 1) {
-    throw new Error("You must provide an address {only 1 address in quotes}");
+  if (args.length === 0) {
+    throw new Error(
+      'Usage Error: locate "Full Address (e.g. 123 Main Street, Jupiter FL, 33458)" OR locate --street "123 Main Street" --city "Jupiter" --state "FL" --zip "33458"',
+    );
   }
 
-  const address = args[0];
+  // get the address from the command line args
+  const { values, positionals } = parseArgs({
+    args,
+    options: {
+      street: { type: "string", short: "s" },
+      city: { type: "string", short: "c" },
+      state: { type: "string", short: "t" },
+      zip: { type: "string", short: "z" },
+    },
+    allowPositionals: true,
+  });
 
-  if (!address) {
-    throw new Error("You must provide an address {only 1 address in quotes}");
+  let params: AddressParams;
+
+  if (values.street) {
+    const rawParsedInput = {
+      street: values.street,
+      city: values.city,
+      state: values.state,
+      zip: values.zip,
+    };
+
+    const parsed = ParsedInputAddressSchema.safeParse(rawParsedInput);
+
+    if (!parsed.success) {
+      const errorMessage =
+        parsed.error.issues[0]?.message ?? "Invalid address flags";
+      console.error(`Error: ${errorMessage}`);
+      return;
+    }
+
+    params = {
+      type: "parsed",
+      ...parsed.data,
+    };
+  } else if (positionals.length > 0) {
+    params = {
+      type: "oneline",
+      address: positionals.join(" "),
+    };
+  } else {
+    throw new Error(
+      'Usage Error: locate "Full Address (e.g. 123 Main Street, Jupiter FL, 33458)" OR locate --street "123 Main Street" --city "Jupiter" --state "FL" --zip "33458"',
+    );
   }
 
   console.log(`Searching US Census for matching address`);
 
   // call the geocode api
-  const returnedAddress = await getGeocodedAddressAsync(address);
+  const returnedAddress = await getGeocodedAddressAsync(params);
   // save the coordinates to state
   state.activeSite.updateLocation({
     fullAddressName: returnedAddress.matchedAddress,

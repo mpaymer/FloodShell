@@ -29,7 +29,7 @@ export async function startREPL(state: State) {
       try {
         await commands[command]?.callback(state, ...wordsArray.slice(1));
       } catch (error) {
-        console.log(`${(error as Error).message}`);
+        console.error(`${(error as Error).message}`);
       }
     } else {
       console.log(

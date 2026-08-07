@@ -3,6 +3,21 @@ import { z } from "zod";
 export type ReturnType = "locations" | "geographies";
 export type SearchType = "onelineaddress" | "address" | "coordinates";
 
+type OneLineAddressParams = {
+  type: "oneline";
+  address: string;
+};
+
+type ParsedAddressParams = {
+  type: "parsed";
+  street: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+};
+
+export type AddressParams = OneLineAddressParams | ParsedAddressParams;
+
 const BenchmarkSchema = z.object({
   isDefault: z.boolean(),
   benchmarkDescription: z.string(),
@@ -32,36 +47,44 @@ const AddressMatchesSchema = z.array(
   }),
 );
 
-export const OneLineAddressGeocodeResponseSchema = z.object({
+const OneLineInputAddressSchema = z.object({
+  address: z.string(),
+});
+
+export const ParsedInputAddressSchema = z
+  .object({
+    street: z.string().min(1, "Street is required"),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    zip: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      const hasZip = Boolean(data.zip && data.zip.trim().length > 0);
+      const hasCityAndState = Boolean(
+        data.city &&
+        data.city.trim().length > 0 &&
+        data.state &&
+        data.state.trim().length > 0,
+      );
+
+      return hasZip || hasCityAndState;
+    },
+    {
+      message:
+        "Parsed search requires either (Street + Zip) OR (Street + City + State).",
+      path: ["street"],
+    },
+  );
+
+export const BaseGeocodeResponseSchema = z.object({
   result: z.object({
     input: z.object({
-      address: z.object({
-        address: z.string(),
-      }),
+      address: z.union([OneLineInputAddressSchema, ParsedInputAddressSchema]),
       benchmark: BenchmarkSchema,
     }),
     addressMatches: AddressMatchesSchema,
   }),
 });
 
-export const AddressGeocodeResponseSchema = z.object({
-  result: z.object({
-    input: z.object({
-      address: z.object({
-        zip: z.string(),
-        city: z.string(),
-        street: z.string(),
-        state: z.string(),
-      }),
-      benchmark: BenchmarkSchema,
-    }),
-    addressMatches: AddressMatchesSchema,
-  }),
-});
-
-export type OneLineAddressGeocodeResponse = z.infer<
-  typeof OneLineAddressGeocodeResponseSchema
->;
-export type AddressGeocodeResponse = z.infer<
-  typeof AddressGeocodeResponseSchema
->;
+export type BaseGeocodeResponse = z.infer<typeof BaseGeocodeResponseSchema>;

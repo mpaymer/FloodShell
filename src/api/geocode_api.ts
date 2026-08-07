@@ -1,23 +1,39 @@
 import { fetch } from "bun";
 import { z } from "zod";
 import {
-  OneLineAddressGeocodeResponseSchema,
+  BaseGeocodeResponseSchema,
+  type AddressParams,
   type ReturnType,
-  type SearchType,
 } from "../types/geocode_types";
 import { buildUrl } from "../utils/url_builder_util";
 
-export async function getGeocodedAddressAsync(address: string) {
+export async function getGeocodedAddressAsync(params: AddressParams) {
   const baseUrl = "https://geocoding.geo.census.gov";
   const returnType: ReturnType = "locations";
-  const searchType: SearchType = "onelineaddress";
+
+  let searchType: string;
+  let queryParams: Record<string, string> = {
+    benchmark: "Public_AR_Current",
+    format: "json",
+  };
+
+  if (params.type === "oneline") {
+    searchType = "onelineaddress";
+    queryParams.address = params.address;
+  } else {
+    searchType = "address";
+    queryParams = {
+      ...queryParams,
+      street: params.street,
+      ...(params.city && { city: params.city }),
+      ...(params.state && { state: params.state }),
+      ...(params.zip && { zip: params.zip }),
+    };
+  }
+
   const path = `/geocoder/${returnType}/${searchType}`;
 
-  const url = buildUrl(baseUrl, path, {
-    address: address,
-    benchmark: "Public_AR_Current", // this is always current benchmark name. Might put in API call later to get all available benchmarks and pass in.
-    format: "json",
-  });
+  const url = buildUrl(baseUrl, path, queryParams);
 
   const response = await fetch(url);
   if (!response.ok) {
@@ -25,8 +41,7 @@ export async function getGeocodedAddressAsync(address: string) {
   }
 
   const rawData = await response.json();
-
-  const parsed = OneLineAddressGeocodeResponseSchema.safeParse(rawData);
+  const parsed = BaseGeocodeResponseSchema.safeParse(rawData);
 
   if (!parsed.success) {
     throw new Error(
