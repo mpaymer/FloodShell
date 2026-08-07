@@ -6,10 +6,10 @@ import {
   type AddressParams,
 } from "../types/geocode_types";
 
-export async function commandLocate(state: State, ...args: string[]) {
+export async function commandGeocode(state: State, ...args: string[]) {
   if (args.length === 0) {
     throw new Error(
-      'Usage Error: locate "Full Address (e.g. 123 Main Street, Jupiter FL, 33458)" OR locate --street "123 Main Street" --city "Jupiter" --state "FL" --zip "33458"',
+      'Usage Error: geocode "Full Address (e.g. 123 Main Street, Jupiter FL, 33458)" OR locate --street "123 Main Street" --city "Jupiter" --state "FL" --zip "33458"',
     );
   }
 
@@ -55,7 +55,7 @@ export async function commandLocate(state: State, ...args: string[]) {
     };
   } else {
     throw new Error(
-      'Usage Error: locate "Full Address (e.g. 123 Main Street, Jupiter FL, 33458)" OR locate --street "123 Main Street" --city "Jupiter" --state "FL" --zip "33458"',
+      'Usage Error: geocode "Full Address (e.g. 123 Main Street, Jupiter FL, 33458)" OR locate --street "123 Main Street" --city "Jupiter" --state "FL" --zip "33458"',
     );
   }
 

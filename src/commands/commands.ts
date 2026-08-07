@@ -1,7 +1,7 @@
 import { type CLICommand } from "../types/repl_types";
 import { commandExit } from "./command_exit";
 import { commandHelp } from "./command_help";
-import { commandLocate } from "./command_locate";
+import { commandGeocode } from "./command_geocode";
 
 export function getCommands(): Record<string, CLICommand> {
   return {
@@ -15,10 +15,10 @@ export function getCommands(): Record<string, CLICommand> {
       description: "Exit the program",
       callback: commandExit,
     },
-    locate: {
-      name: "locate",
+    geocode: {
+      name: "geocode",
       description: "Gets geocoded coordinates for a given address",
-      callback: commandLocate,
+      callback: commandGeocode,
     },
     // Add commands here
   };
