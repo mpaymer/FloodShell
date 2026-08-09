@@ -11,23 +11,28 @@ export async function commandElevation(state: State) {
     );
   }
 
-  const pointGeometry: UsgsPointGeometry = {
-    x: activeLocation.coordinates.x,
-    y: activeLocation.coordinates.y,
-  };
+  if (!state.activeSite.usgsLidarElevation) {
+    const pointGeometry: UsgsPointGeometry = {
+      x: activeLocation.coordinates.x,
+      y: activeLocation.coordinates.y,
+    };
 
-  console.log("Searching USGS Elevation Point Query Service...");
-  const returnedElevation = await getUsgsGroundSurfaceElevation(pointGeometry);
+    console.log("Searching USGS Elevation Point Query Service...");
+    const returnedElevation =
+      await getUsgsGroundSurfaceElevation(pointGeometry);
 
-  // update State with elevation stat
-  state.activeSite.usgsLidarElevation = returnedElevation;
+    // update State with elevation stat
+    state.activeSite.usgsLidarElevation = returnedElevation;
+  }
 
   // print to console
-  console.log(`USGS 3DEP Ground Elevation: ${returnedElevation} ft`);
+  console.log(
+    `USGS 3DEP Ground Elevation: ${state.activeSite.usgsLidarElevation} ft`,
+  );
   const staticBFE =
     state.activeSite.femaFloodZoneInfo?.staticBaseFloodElevation;
   if (staticBFE) {
-    const freeBoard = returnedElevation - staticBFE;
+    const freeBoard = state.activeSite.usgsLidarElevation - staticBFE;
     if (freeBoard < 0) {
       console.log(
         `⚠ Risk Warning: Ground elevation is ${freeBoard * -1} ft BELOW Base Flood Elevation (BFE)!`,

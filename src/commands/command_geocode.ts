@@ -5,6 +5,7 @@ import {
   ParsedInputAddressSchema,
   type AddressParams,
 } from "../types/geocode_types";
+import { ActiveSite } from "../repl/active_site_context";
 
 export async function commandGeocode(state: State, ...args: string[]) {
   if (args.length === 0) {
@@ -63,6 +64,10 @@ export async function commandGeocode(state: State, ...args: string[]) {
 
   // call the geocode api
   const returnedAddress = await getGeocodedAddressAsync(params);
+
+  // With every new geocode call we want to reset state of active site to zero
+  state.activeSite = new ActiveSite();
+
   // save the coordinates to state
   state.activeSite.locationInfo = {
     fullAddressName: returnedAddress.matchedAddress,

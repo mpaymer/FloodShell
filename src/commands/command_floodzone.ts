@@ -32,55 +32,62 @@ export async function commandFloodzone(state: State) {
     );
   }
 
-  const pointGeometry: EsriPointGeometry = {
-    x: activeLocation.coordinates.x,
-    y: activeLocation.coordinates.y,
-    spatialReference: {
-      wkid: 4269,
-    },
-  };
+  if (
+    !state.activeSite.femaFloodZoneInfo ||
+    !state.activeSite.femaFirmPanelInfo
+  ) {
+    const pointGeometry: EsriPointGeometry = {
+      x: activeLocation.coordinates.x,
+      y: activeLocation.coordinates.y,
+      spatialReference: {
+        wkid: 4269,
+      },
+    };
 
-  // Find matching FEMA flood zone and FIRM panel
-  console.log("Searching FEMA National Flood Hazard Layer...");
-  const [returnedFloodZone, returnedFirmPanel] = await Promise.all([
-    getFemaFloodZone(pointGeometry),
-    getFemaFirmPanel(pointGeometry),
-  ]);
+    // Find matching FEMA flood zone and FIRM panel
+    console.log("Searching FEMA National Flood Hazard Layer...");
+    const [returnedFloodZone, returnedFirmPanel] = await Promise.all([
+      getFemaFloodZone(pointGeometry),
+      getFemaFirmPanel(pointGeometry),
+    ]);
 
-  // Update State with FEMA data
-  const activeSiteFirmPanelInfo = {
-    firmPanelId: returnedFirmPanel.attributes.FIRM_PAN,
-    effectiveDate: new Date(returnedFirmPanel.attributes.EFF_DATE),
-  };
+    // Update State with FEMA data
+    const activeSiteFirmPanelInfo = {
+      firmPanelId: returnedFirmPanel.attributes.FIRM_PAN,
+      effectiveDate: new Date(returnedFirmPanel.attributes.EFF_DATE),
+    };
 
-  const activeSiteFloodZoneInfo = {
-    floodZone: returnedFloodZone.attributes.FLD_ZONE,
-    floodZoneSubtype: returnedFloodZone.attributes.ZONE_SUBTY,
-    staticBaseFloodElevation: returnedFloodZone.attributes.STATIC_BFE,
-    depth: returnedFloodZone.attributes.DEPTH,
-    verticalDatum: returnedFloodZone.attributes.V_DATUM,
-    lengthUnit: returnedFloodZone.attributes.LEN_UNIT,
-  };
+    const activeSiteFloodZoneInfo = {
+      floodZone: returnedFloodZone.attributes.FLD_ZONE,
+      floodZoneSubtype: returnedFloodZone.attributes.ZONE_SUBTY,
+      staticBaseFloodElevation: returnedFloodZone.attributes.STATIC_BFE,
+      depth: returnedFloodZone.attributes.DEPTH,
+      verticalDatum: returnedFloodZone.attributes.V_DATUM,
+      lengthUnit: returnedFloodZone.attributes.LEN_UNIT,
+    };
 
-  state.activeSite.femaFirmPanelInfo = activeSiteFirmPanelInfo;
-  state.activeSite.femaFloodZoneInfo = activeSiteFloodZoneInfo;
+    state.activeSite.femaFirmPanelInfo = activeSiteFirmPanelInfo;
+    state.activeSite.femaFloodZoneInfo = activeSiteFloodZoneInfo;
+  }
 
   const sfhaDescription = getSfhaDescription(
-    activeSiteFloodZoneInfo.floodZone,
-    activeSiteFloodZoneInfo.floodZoneSubtype,
+    state.activeSite.femaFloodZoneInfo.floodZone,
+    state.activeSite.femaFloodZoneInfo.floodZoneSubtype,
   );
 
   const staticBFEOutput =
-    activeSiteFloodZoneInfo.staticBaseFloodElevation === -9999.0
+    state.activeSite.femaFloodZoneInfo.staticBaseFloodElevation === -9999.0
       ? "N/A"
-      : activeSiteFloodZoneInfo.staticBaseFloodElevation;
+      : state.activeSite.femaFloodZoneInfo.staticBaseFloodElevation;
 
   console.log(
-    `Flood Zone: ${activeSiteFloodZoneInfo.floodZone} ${sfhaDescription}`,
+    `Flood Zone: ${state.activeSite.femaFloodZoneInfo.floodZone} ${sfhaDescription}`,
   );
   console.log(`Static BFE: ${staticBFEOutput}`);
-  console.log(`Subtype: ${activeSiteFloodZoneInfo.floodZoneSubtype}`);
   console.log(
-    `FIRM Panel: ${activeSiteFirmPanelInfo.firmPanelId} (Effective: ${activeSiteFirmPanelInfo.effectiveDate.toLocaleDateString("en-US")})`,
+    `Subtype: ${state.activeSite.femaFloodZoneInfo.floodZoneSubtype}`,
+  );
+  console.log(
+    `FIRM Panel: ${state.activeSite.femaFirmPanelInfo.firmPanelId} (Effective: ${state.activeSite.femaFirmPanelInfo.effectiveDate.toLocaleDateString("en-US")})`,
   );
 }
