@@ -1,3 +1,4 @@
+import ora from "ora";
 import { getUsgsGroundSurfaceElevation } from "../api/usgs_api";
 import type { State } from "../types/repl_types";
 import type { UsgsPointGeometry } from "../types/usgs_types";
@@ -17,12 +18,23 @@ export async function commandElevation(state: State) {
       y: activeLocation.coordinates.y,
     };
 
-    console.log("Searching USGS Elevation Point Query Service...");
-    const returnedElevation =
-      await getUsgsGroundSurfaceElevation(pointGeometry);
+    const spinner = ora(
+      "Searching USGS Elevation Point Query Service...",
+    ).start();
+    try {
+      const returnedElevation =
+        await getUsgsGroundSurfaceElevation(pointGeometry);
 
-    // update State with elevation stat
-    state.activeSite.usgsLidarElevation = returnedElevation;
+      spinner.succeed("Elevation data returned successfully!");
+
+      // update State with elevation stat
+      state.activeSite.usgsLidarElevation = returnedElevation;
+    } catch (err) {
+      spinner.fail(
+        "Failed to connect to the USGS Elevation Point Query Service.",
+      );
+      throw err instanceof Error ? err : new Error(String(err));
+    }
   }
 
   // print to console

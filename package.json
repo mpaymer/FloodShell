@@ -14,6 +14,7 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "ora": "^9.4.1",
     "zod": "^4.4.3"
   }
 }

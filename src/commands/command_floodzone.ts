@@ -1,3 +1,4 @@
+import ora from "ora";
 import { getFemaFirmPanel, getFemaFloodZone } from "../api/fema_api";
 import type { EsriPointGeometry } from "../types/fema_types";
 import type { State } from "../types/repl_types";
@@ -44,30 +45,43 @@ export async function commandFloodzone(state: State) {
       },
     };
 
+    const spinner = ora(
+      "Searching FEMA National Flood Hazard Layer...",
+    ).start();
+
     // Find matching FEMA flood zone and FIRM panel
-    console.log("Searching FEMA National Flood Hazard Layer...");
-    const [returnedFloodZone, returnedFirmPanel] = await Promise.all([
-      getFemaFloodZone(pointGeometry),
-      getFemaFirmPanel(pointGeometry),
-    ]);
 
-    // Update State with FEMA data
-    const activeSiteFirmPanelInfo = {
-      firmPanelId: returnedFirmPanel.attributes.FIRM_PAN,
-      effectiveDate: new Date(returnedFirmPanel.attributes.EFF_DATE),
-    };
+    try {
+      const [returnedFloodZone, returnedFirmPanel] = await Promise.all([
+        getFemaFloodZone(pointGeometry),
+        getFemaFirmPanel(pointGeometry),
+      ]);
 
-    const activeSiteFloodZoneInfo = {
-      floodZone: returnedFloodZone.attributes.FLD_ZONE,
-      floodZoneSubtype: returnedFloodZone.attributes.ZONE_SUBTY,
-      staticBaseFloodElevation: returnedFloodZone.attributes.STATIC_BFE,
-      depth: returnedFloodZone.attributes.DEPTH,
-      verticalDatum: returnedFloodZone.attributes.V_DATUM,
-      lengthUnit: returnedFloodZone.attributes.LEN_UNIT,
-    };
+      spinner.succeed("FEMA floodzone data returned successfully!");
 
-    state.activeSite.femaFirmPanelInfo = activeSiteFirmPanelInfo;
-    state.activeSite.femaFloodZoneInfo = activeSiteFloodZoneInfo;
+      // Update State with FEMA data
+      const activeSiteFirmPanelInfo = {
+        firmPanelId: returnedFirmPanel.attributes.FIRM_PAN,
+        effectiveDate: new Date(returnedFirmPanel.attributes.EFF_DATE),
+      };
+
+      const activeSiteFloodZoneInfo = {
+        floodZone: returnedFloodZone.attributes.FLD_ZONE,
+        floodZoneSubtype: returnedFloodZone.attributes.ZONE_SUBTY,
+        staticBaseFloodElevation: returnedFloodZone.attributes.STATIC_BFE,
+        depth: returnedFloodZone.attributes.DEPTH,
+        verticalDatum: returnedFloodZone.attributes.V_DATUM,
+        lengthUnit: returnedFloodZone.attributes.LEN_UNIT,
+      };
+
+      state.activeSite.femaFirmPanelInfo = activeSiteFirmPanelInfo;
+      state.activeSite.femaFloodZoneInfo = activeSiteFloodZoneInfo;
+    } catch (err) {
+      spinner.fail(
+        "Failed to connect to the FEMA National Flood Hazard Layer.",
+      );
+      throw err instanceof Error ? err : new Error(String(err));
+    }
   }
 
   const sfhaDescription = getSfhaDescription(

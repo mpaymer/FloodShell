@@ -1,3 +1,4 @@
+import ora from "ora";
 import { parseArgs } from "util";
 import { getGeocodedAddressAsync } from "../api/geocode_api";
 import type { State } from "../types/repl_types";
@@ -60,28 +61,37 @@ export async function commandGeocode(state: State, ...args: string[]) {
     );
   }
 
-  console.log(`Searching US Census for matching address`);
+  const spinner = ora("Searching US Census for matching address...").start();
 
-  // call the geocode api
-  const returnedAddress = await getGeocodedAddressAsync(params);
+  try {
+    // call the geocode api
+    const returnedAddress = await getGeocodedAddressAsync(params);
 
-  // With every new geocode call we want to reset state of active site to zero
-  state.activeSite = new ActiveSite();
+    spinner.succeed("Address geocoded successfully!");
 
-  // save the coordinates to state
-  state.activeSite.locationInfo = {
-    fullAddressName: returnedAddress.matchedAddress,
-    addressComponents: returnedAddress.addressComponents,
-    coordinates: {
-      x: returnedAddress.coordinates.x,
-      y: returnedAddress.coordinates.y,
-    },
-  };
+    // With every new geocode call we want to reset state of active site to zero
+    state.activeSite = new ActiveSite();
 
-  // print location to terminal
-  // This is US only so will always be NW coords.
-  console.log(
-    `Geocoded: (${returnedAddress.coordinates.y} N, ${returnedAddress.coordinates.x} W) | City: ${returnedAddress.addressComponents.city}, ${returnedAddress.addressComponents.state}`,
-  );
-  console.log("Context locked to active site.");
+    // save the coordinates to state
+    state.activeSite.locationInfo = {
+      fullAddressName: returnedAddress.matchedAddress,
+      addressComponents: returnedAddress.addressComponents,
+      coordinates: {
+        x: returnedAddress.coordinates.x,
+        y: returnedAddress.coordinates.y,
+      },
+    };
+
+    // print location to terminal
+    // This is US only so will always be NW coords.
+    console.log(
+      `Geocoded: (${returnedAddress.coordinates.y} N, ${returnedAddress.coordinates.x} W) | City: ${returnedAddress.addressComponents.city}, ${returnedAddress.addressComponents.state}`,
+    );
+    console.log("Context locked to active site.");
+  } catch (err) {
+    spinner.fail("Failed to connect to US Census geocoding service.");
+    if (err instanceof Error) {
+      console.error(`Error: ${err.message}`);
+    }
+  }
 }
