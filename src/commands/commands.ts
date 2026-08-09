@@ -4,6 +4,7 @@ import { commandHelp } from "./command_help";
 import { commandGeocode } from "./command_geocode";
 import { commandFloodzone } from "./command_floodzone";
 import { commandElevation } from "./command_elevation";
+import { commandClear } from "./command_clear";
 
 export function getCommands(): Record<string, CLICommand> {
   return {
@@ -16,6 +17,11 @@ export function getCommands(): Record<string, CLICommand> {
       name: "exit",
       description: "Exit the program",
       callback: commandExit,
+    },
+    clear: {
+      name: "clear",
+      description: "Clears the console",
+      callback: commandClear,
     },
     geocode: {
       name: "geocode",
@@ -31,7 +37,7 @@ export function getCommands(): Record<string, CLICommand> {
     elevation: {
       name: "elevation",
       description:
-        "Gets USGS 3DEP ground surface elevation from the National Map Elevation Point Query Service, in feet (NAVD88)",
+        "Gets USGS 3DEP ground surface elevation from the National Map Elevation Point Query Service for given geocoded address, in feet (NAVD88)",
       callback: commandElevation,
     },
     // Add commands here
