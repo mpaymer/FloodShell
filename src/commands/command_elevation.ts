@@ -1,0 +1,45 @@
+import { getUsgsGroundSurfaceElevation } from "../api/usgs_api";
+import type { State } from "../types/repl_types";
+import type { UsgsPointGeometry } from "../types/usgs_types";
+
+export async function commandElevation(state: State) {
+  const activeLocation = state.activeSite.locationInfo;
+
+  if (!activeLocation) {
+    throw new Error(
+      "No active location set. Run command 'geocode' to set location.",
+    );
+  }
+
+  const pointGeometry: UsgsPointGeometry = {
+    x: activeLocation.coordinates.x,
+    y: activeLocation.coordinates.y,
+  };
+
+  console.log("Searching USGS Elevation Point Query Service...");
+  const returnedElevation = await getUsgsGroundSurfaceElevation(pointGeometry);
+
+  // update State with elevation stat
+  state.activeSite.usgsLidarElevation = returnedElevation;
+
+  // print to console
+  console.log(`USGS 3DEP Ground Elevation: ${returnedElevation} ft`);
+  const staticBFE =
+    state.activeSite.femaFloodZoneInfo?.staticBaseFloodElevation;
+  if (staticBFE) {
+    const freeBoard = returnedElevation - staticBFE;
+    if (freeBoard < 0) {
+      console.log(
+        `⚠ Risk Warning: Ground elevation is ${freeBoard * -1} ft BELOW Base Flood Elevation (BFE)!`,
+      );
+    } else {
+      console.log(
+        `✔ Ground elevation is at or above Base Flood Elevation (BFE)`,
+      );
+    }
+  } else {
+    console.log(
+      "Run command 'floodzone' to compare ground elevation to Base Flood Elevation (BFE)",
+    );
+  }
+}

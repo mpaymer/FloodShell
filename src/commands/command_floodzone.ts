@@ -24,7 +24,7 @@ function getSfhaDescription(zone: string, subtype: string) {
 
 export async function commandFloodzone(state: State) {
   // get active location info
-  const activeLocation = state.activeSite.getLocation();
+  const activeLocation = state.activeSite.locationInfo;
 
   if (!activeLocation) {
     throw new Error(
@@ -62,8 +62,8 @@ export async function commandFloodzone(state: State) {
     lengthUnit: returnedFloodZone.attributes.LEN_UNIT,
   };
 
-  state.activeSite.updateFemaFirmPanel(activeSiteFirmPanelInfo);
-  state.activeSite.updateFemaFloodZoneInfo(activeSiteFloodZoneInfo);
+  state.activeSite.femaFirmPanelInfo = activeSiteFirmPanelInfo;
+  state.activeSite.femaFloodZoneInfo = activeSiteFloodZoneInfo;
 
   const sfhaDescription = getSfhaDescription(
     activeSiteFloodZoneInfo.floodZone,

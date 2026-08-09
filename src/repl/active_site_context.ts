@@ -8,33 +8,8 @@ import type {
 } from "../types/active_site_types";
 
 export class ActiveSite {
-  #locationInfo?: LocationInfo;
-  #femaFirmPanelInfo?: FemaFirmPanelInfo;
-  #femaFloodZoneInfo?: FemaFloodZoneInfo;
-
-  constructor() {}
-
-  updateLocation(info: LocationInfo) {
-    this.#locationInfo = info;
-  }
-
-  updateFemaFirmPanel(info: FemaFirmPanelInfo) {
-    this.#femaFirmPanelInfo = info;
-  }
-
-  updateFemaFloodZoneInfo(info: FemaFloodZoneInfo) {
-    this.#femaFloodZoneInfo = info;
-  }
-
-  getLocation() {
-    return this.#locationInfo;
-  }
-
-  getFemaFirmPanel() {
-    return this.#femaFirmPanelInfo;
-  }
-
-  getFemaFloodZone() {
-    return this.#femaFloodZoneInfo;
-  }
+  public locationInfo?: LocationInfo;
+  public femaFirmPanelInfo?: FemaFirmPanelInfo;
+  public femaFloodZoneInfo?: FemaFloodZoneInfo;
+  public usgsLidarElevation?: number;
 }

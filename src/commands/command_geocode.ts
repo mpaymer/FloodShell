@@ -64,14 +64,14 @@ export async function commandGeocode(state: State, ...args: string[]) {
   // call the geocode api
   const returnedAddress = await getGeocodedAddressAsync(params);
   // save the coordinates to state
-  state.activeSite.updateLocation({
+  state.activeSite.locationInfo = {
     fullAddressName: returnedAddress.matchedAddress,
     addressComponents: returnedAddress.addressComponents,
     coordinates: {
       x: returnedAddress.coordinates.x,
       y: returnedAddress.coordinates.y,
     },
-  });
+  };
 
   // print location to terminal
   // This is US only so will always be NW coords.
