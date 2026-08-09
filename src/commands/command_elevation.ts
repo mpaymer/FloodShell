@@ -39,7 +39,7 @@ export async function commandElevation(state: State) {
 
   // print to console
   console.log(
-    `USGS 3DEP Ground Elevation: ${state.activeSite.usgsLidarElevation} ft`,
+    `USGS 3DEP Ground Elevation: ${state.activeSite.usgsLidarElevation.toFixed(2)} ft`,
   );
   const staticBFE =
     state.activeSite.femaFloodZoneInfo?.staticBaseFloodElevation;
