@@ -1,4 +1,5 @@
 import ora from "ora";
+import boxen from "boxen";
 import { getFemaFirmPanel, getFemaFloodZone } from "../api/fema_api";
 import type { EsriPointGeometry } from "../types/fema_types";
 import type { State } from "../types/repl_types";
@@ -94,14 +95,18 @@ export async function commandFloodzone(state: State) {
       ? "N/A"
       : state.activeSite.femaFloodZoneInfo.staticBaseFloodElevation;
 
-  console.log(
+  const lines = [
     `Flood Zone: ${state.activeSite.femaFloodZoneInfo.floodZone} ${sfhaDescription}`,
-  );
-  console.log(`Static BFE: ${staticBFEOutput}`);
-  console.log(
+    `Static BFE: ${staticBFEOutput}`,
     `Subtype: ${state.activeSite.femaFloodZoneInfo.floodZoneSubtype}`,
-  );
-  console.log(
     `FIRM Panel: ${state.activeSite.femaFirmPanelInfo.firmPanelId} (Effective: ${state.activeSite.femaFirmPanelInfo.effectiveDate.toLocaleDateString("en-US")})`,
+  ];
+
+  console.log(
+    boxen(lines.join("\n"), {
+      title: `FEMA Flood Report - ${state.activeSite.locationInfo?.fullAddressName}`,
+      padding: 1,
+      borderStyle: "round",
+    }),
   );
 }
