@@ -37,7 +37,9 @@ export async function getGeocodedAddressAsync(params: AddressParams) {
 
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Could not fetch data. Response status ${response.status}`);
+    throw new Error(
+      `Could not fetch Census Geocode data. Response status ${response.status}`,
+    );
   }
 
   const rawData = await response.json();

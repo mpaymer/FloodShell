@@ -19,3 +19,17 @@ export type LocationInfo = {
     y: number;
   };
 };
+
+export type FemaFirmPanelInfo = {
+  firmPanelId: string;
+  effectiveDate: Date;
+};
+
+export type FemaFloodZoneInfo = {
+  floodZone: string;
+  floodZoneSubtype: string;
+  staticBaseFloodElevation: number;
+  depth: number;
+  verticalDatum: string;
+  lengthUnit: string;
+};
